@@ -1,6 +1,7 @@
 from fastapi import Depends, FastAPI
 import uvicorn
 from routers import certificadoApovacao
+from security import verificar_autenticacao_basica
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,7 +16,8 @@ app = FastAPI(
     description="""Pesquisar e recuperar informações(por json ou arquivo de excel) sobre os certificados de aprovação emitidos para EPIs.\n
     Codigo fonte: https://github.com/JoaoAugustoMV/API_BaseCAEPI
         """,
-        openapi_tags=tag_ca
+        openapi_tags=tag_ca,
+        dependencies=[Depends(verificar_autenticacao_basica)],
     )
 
 origins = [

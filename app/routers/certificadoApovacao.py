@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Body, APIRouter
+from fastapi import Body, APIRouter, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from Services.CAService import CAService
@@ -13,6 +13,18 @@ from models.responsesModels import ResponsesModels
 
 router = APIRouter(tags=["Certificado de Aprovação"])
 caService  = CAService()
+
+
+@router.get('/CA',
+            status_code=200,
+            summary="Lista os registros de CA com paginação e busca",
+            description="Pesquisa por aproximação no número do CA ou no nome do equipamento.")
+async def listarCAs(
+    pagina: int = Query(1, ge=1),
+    tamanhoPagina: int = Query(20, ge=1),
+    busca: str | None = Query(None),
+) -> dict:
+    return caService.listarCAs(pagina, tamanhoPagina, busca)
 
 
 @router.get('/CA/{ca}',

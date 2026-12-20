@@ -5,6 +5,8 @@ import zipfile
 import pandas as pd
 import os
 import re
+import time
+from datetime import datetime, timezone
 
 class BaseDadosCaEPI:
     baseDadosDF = None 
@@ -57,6 +59,11 @@ class BaseDadosCaEPI:
         arquivoZip = zipfile.ZipFile(r)
 
         arquivoZip.extractall()
+
+        # A data da base representa quando ela foi baixada pela API, e não
+        # a data interna gravada no arquivo compactado.
+        agora = time.time()
+        os.utime(self.nomeArquivoBase, (agora, agora))
     
     def _transformarEmDataFrame(self):          
         listaCas = self._retornarCAsSemErros()
@@ -121,7 +128,13 @@ class BaseDadosCaEPI:
         self._transformarEmDataFrame()
         return self.baseDadosDF
 
-    
+    def retornarDataAtualizacao(self) -> str | None:
+        if not os.path.exists(self.nomeArquivoBase):
+            return None
+
+        return datetime.fromtimestamp(
+            os.path.getmtime(self.nomeArquivoBase),
+            tz=timezone.utc,
+        ).isoformat()
 
 
-   
